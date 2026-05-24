@@ -1,0 +1,42 @@
+service: langgraph-api
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  environment:
+    GROQ_API_KEY: ${env:GROQ_API_KEY}
+    NODE_ENV: production
+
+functions:
+  api:
+    handler: server.handler
+    events:
+      - http:
+          path: /{proxy+}
+          method: ANY
+          cors: true
+      - http:
+          path: /
+          method: ANY
+          cors: true
+    timeout: 30
+    memorySize: 512
+
+plugins:
+  - serverless-plugin-tracing
+
+package:
+  exclude:
+    - node_modules/**
+    - .git/**
+    - .env
+  include:
+    - server.js
+    - index.js
+    - llm.js
+    - tools.js
+    - schemas.js
+    - node_modules/**
